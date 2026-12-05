@@ -1,0 +1,63 @@
+{
+ "machine": "gd_qc1",
+ "shots": 1024,
+ "points": 8,
+ "readout_correction": "单比特读出矩阵（P(0|0)=0.9971, P(0|1)=0.0420）",
+ "visibility": 0.91651,
+ "tvd": 0.01611,
+ "kl": 0.13366,
+ "visibility_corrected": 0.99793,
+ "tvd_corrected": 0.01667,
+ "curve": [
+  {
+   "theta": 0.0,
+   "ideal": 1.0,
+   "measured": 0.98633,
+   "corrected": 0.98875
+  },
+  {
+   "theta": 0.7854,
+   "ideal": 0.85355,
+   "measured": 0.84082,
+   "corrected": 0.8364
+  },
+  {
+   "theta": 1.5708,
+   "ideal": 0.5,
+   "measured": 0.51855,
+   "corrected": 0.49898
+  },
+  {
+   "theta": 2.35619,
+   "ideal": 0.14645,
+   "measured": 0.16016,
+   "corrected": 0.12372
+  },
+  {
+   "theta": 3.14159,
+   "ideal": 0.0,
+   "measured": 0.04297,
+   "corrected": 0.00102
+  },
+  {
+   "theta": 3.92699,
+   "ideal": 0.14645,
+   "measured": 0.1377,
+   "corrected": 0.1002
+  },
+  {
+   "theta": 4.71239,
+   "ideal": 0.5,
+   "measured": 0.50098,
+   "corrected": 0.48057
+  },
+  {
+   "theta": 5.49779,
+   "ideal": 0.85355,
+   "measured": 0.87109,
+   "corrected": 0.8681
+  }
+ ],
+ "analyzed_at": "2026-12-02T23:13:53+08:00",
+ "tvd_note": "TVD = 1/2 Σ|P−Q| per point; for a binary outcome this equals |p−q|. This field is the mean over the eight points."
+}

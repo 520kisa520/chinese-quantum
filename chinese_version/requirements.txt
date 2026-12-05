@@ -1,0 +1,12 @@
+# 量子侧：国盾 / 中国电信量子官方 SDK（线路构建、QCIS 导出、本地全振幅仿真）
+# 不经 Qiskit；仓库内不含任何 Qiskit 代码或环境
+cqlib>=1.3.11
+
+# 注意：w_base.json 是本目录下的必需数据文件（30 首语料、13951 次转移）。
+# 它缺失时 WPIM.py 会显式告警并回退六首旧口径（1940 次转移），
+# 该口径与稿件表3/表4 不符，结果不可用于论文。
+numpy>=1.24
+matplotlib>=3.7
+midiutil
+pylatexenc
+pretty_midi
