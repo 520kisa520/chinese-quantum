@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """30 首全量语料下的机制消融（四条件），用于更新 4.2.3 / 4.3.3 的 LSI 数字。
 
-与 ablation_phase.py 同构，差异：
+配置：
   1. 语料 = 30 首 MusicXML（zheng_sequences.json，873 个 16 音窗）
   2. 相位 = bounded（φ=π(1−W/Wmax)，修复后口径）
   3. 末音不强制归宫（修复后口径）

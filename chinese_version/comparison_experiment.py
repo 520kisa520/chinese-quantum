@@ -2,15 +2,15 @@
 """
 对照实验：多次采样 4 小节旋律，输出 MIDI 与音高轮廓图（演示脚本）。
 
-论文口径说明（重要）：本脚本的 GT 是 `../old music` 中 6 首 MIDI 的 16 音窗，仅用于
-快速演示，不是论文表3/表5 的真实参照。论文的 873 个 16 音窗来自 30 首 MusicXML 语料，
-留一曲交叉验证与全部统计量由 reproduce/ 下的脚本生成：
+真实参照（GT）与论文同一口径：30 首古筝曲 MusicXML 语料（supplementary/corpus/
+zheng_sequences.json）切出的 873 个不重叠 16 音窗，与表3 的 GT 行同源。留一曲交叉验证
+与全部统计量由 reproduce/ 下的脚本生成：
     python reproduce/lopo_zheng.py            # 表3（873 窗，30 折 × 50 条）
     python reproduce/diag_lsi_ablation.py     # 表4（消融，全量语料 × 1000 条）
     python reproduce/diversity_zheng.py       # 表6（多样性与新颖性）
 
 模型：
-1. GT（Ground Truth）：6 首传统曲目的 16 音不重叠窗
+1. GT（Ground Truth）：30 首古筝曲的 873 个 16 音不重叠窗（与表3 同源）
 2. WPIM（Ours）：本文提出的加权相位干涉模型（相位由单比特干涉单元采样）
 3. Native BMA：原生量子基线（4 比特 N=16，r=1），对比对象
 4. Rule-based：传统硬规则方法（合法候选等概率抽样，不含风格先验）
@@ -23,9 +23,9 @@
 
 import os
 import sys
+import json
 import random
 import numpy as np
-import pretty_midi
 import matplotlib.pyplot as plt
 from midiutil import MIDIFile
 
@@ -62,104 +62,35 @@ NOTE_PITCHES_ARRAY = np.array(NOTE_PITCHES)
 LEGAL_DISTANCES = {0, 2, 3, 4, 5, 7, 9}
 D = {(i, j) for i in range(5) for j in range(5) if abs(NOTE_PITCHES_ARRAY[i] - NOTE_PITCHES_ARRAY[j]) in LEGAL_DISTANCES}
 LEGAL_STATES = ["000", "001", "010", "011", "100"]
-# 真实参照语料：6 首传统曲目（`283-Wbase` 是它们的乐句切片，单片中位仅 3-7 音，不足以构成 16 音窗）
-GT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'old music'))
+# 真实参照语料：30 首古筝曲（supplementary/corpus/zheng_sequences.json，14264 个音级
+# 事件、42 段、873 个 16 音窗）。与 reproduce/lopo_zheng.py 共用同一份数据与切窗方式。
+SEQ_PATH = os.path.abspath(os.path.join(
+    os.path.dirname(__file__), '..', 'supplementary', 'corpus', 'zheng_sequences.json'))
 GT_WINDOW = 16          # 每窗音数，与三个生成模型的输出长度一致
-PENTATONIC_GAPS = (2, 2, 3, 2)   # 五声音阶（宫商角徵羽）相邻音级间隔
 
 
-def load_ground_truth_sequences(root=None):
-    """把 6 首曲目按各自调性归一化为五声级，再切成不重叠的 16 音窗。
+def load_ground_truth_sequences(path=None):
+    """从 30 首古筝曲语料切出全部不重叠 16 音窗（共 873 个）。
 
-    与旧实现的三点差异：
-    1. 不再要求音高恰为 MIDI 60/62/64/67/69 —— 那样会把非 C 宫的曲目整类丢弃（宫音计数归零）；
-       改为逐曲推定五声调式后映射到 0-4，等价于把每首曲目转调到 C 宫。
-    2. 多轨文件先选出单声部旋律轨（柳青娘为 12 轨合奏）。
-    3. 用全部不重叠窗，不做随机重采样 —— 样本量如实报告。
+    语料在入库前已按调号切段、滤除偏音、合并连续同音，音级以 0=宫 … 4=羽 存盘；
+    这里只在段内切窗、不跨段（转调处不连读），与 reproduce/lopo_zheng.py 的
+    windows_of_segments 完全一致。三个指标都不看时值，故按等时值 1.0 填充。
     """
-    if root is None:
-        root = GT_ROOT
-    if not os.path.isdir(root):
-        raise RuntimeError(f"GT 语料目录不存在：{root}")
+    path = path or SEQ_PATH
+    if not os.path.isfile(path):
+        raise RuntimeError(f"GT 语料不存在：{path}")
 
     windows = []
-    for filename in sorted(os.listdir(root)):
-        if not filename.lower().endswith(('.mid', '.midi')):
-            continue
-        try:
-            pm = pretty_midi.PrettyMIDI(os.path.join(root, filename))
-        except Exception:
-            continue
-
-        events = _melody_track_events(pm)
-        if len(events) < GT_WINDOW:
-            continue
-
-        scale = _infer_pentatonic([p for _, p in events])
-        if scale is None:
-            continue
-
-        degrees = _to_degrees([p for _, p in events], scale)
-        degrees = _merge_repeats(degrees)
-        for i in range(0, len(degrees) - GT_WINDOW + 1, GT_WINDOW):
-            windows.append((degrees[i:i + GT_WINDOW], [1.0] * GT_WINDOW))
+    with open(path, encoding="utf-8") as f:
+        corpus = json.load(f)
+    for piece in corpus.values():
+        for seg in piece["segments_seq"]:
+            for i in range(0, len(seg) - GT_WINDOW + 1, GT_WINDOW):
+                windows.append((list(seg[i:i + GT_WINDOW]), [1.0] * GT_WINDOW))
 
     if not windows:
-        raise RuntimeError(f"无法加载 GT 曲目：{root} 中未找到有效五声 MIDI 文件")
+        raise RuntimeError(f"语料中未切出任何 {GT_WINDOW} 音窗：{path}")
     return windows
-
-
-def _melody_track_events(pm):
-    """返回单声部旋律的 [(start, pitch)]。
-
-    单轨文件直接用；多轨文件先在「音符数 >= 100 且无同时发声」的轨中取中位音高最高者，
-    即音域最高的旋律声部。判据固定，可复现。
-    """
-    tracks = []
-    for inst in pm.instruments:
-        notes = sorted(inst.notes, key=lambda n: n.start)
-        if len(notes) < 100:
-            continue
-        onsets = [n.start for n in notes]
-        collisions = sum(1 for a, b in zip(onsets, onsets[1:]) if b - a < 0.03)
-        median_pitch = float(np.median([n.pitch for n in notes]))
-        tracks.append((collisions, -median_pitch, notes))
-    if not tracks:
-        # 兜底：音符数不足 100 的短曲
-        notes = sorted([n for inst in pm.instruments for n in inst.notes], key=lambda n: n.start)
-        return [(n.start, n.pitch) for n in notes]
-    monophonic = [t for t in tracks if t[0] == 0] or tracks
-    monophonic.sort(key=lambda t: (t[0], t[1]))
-    return [(n.start, n.pitch) for n in monophonic[0][2]]
-
-
-def _infer_pentatonic(pitches):
-    """由音级类频次推定五声调式，返回自宫音起的 5 个音级类；推不出则返回 None。"""
-    if not pitches:
-        return None
-    counts = np.bincount([p % 12 for p in pitches], minlength=12)
-    top = sorted(np.argsort(-counts, kind='stable')[:5].tolist())
-    for r in range(5):
-        rot = [top[(r + i) % 5] for i in range(5)]
-        gaps = tuple((rot[(i + 1) % 5] - rot[i]) % 12 for i in range(4))
-        if gaps == PENTATONIC_GAPS:
-            return rot
-    return None
-
-
-def _to_degrees(pitches, scale):
-    """把音高序列映射为音级（0=宫 … 4=羽），调外音丢弃。"""
-    index = {pc: i for i, pc in enumerate(scale)}
-    return [index[p % 12] for p in pitches if (p % 12) in index]
-
-
-def _merge_repeats(degrees):
-    """合并连续同音级，避免长音被切分后虚增自转移。"""
-    merged = []
-    for d in degrees:
-        if not merged or merged[-1] != d:
-            merged.append(d)
-    return merged
 
 random.seed(1234)
 np.random.seed(1234)
@@ -412,7 +343,7 @@ def main():
     print("=" * 88)
     print("四模型、三指标对比演示（每模型 300 次 4 小节采样；论文表3 为 30 折 × 50 条）")
     print("=" * 88)
-    print("真实参照：演示用 6 首 MIDI 的 16 音不重叠窗（非论文的 873 窗口径，见文件头说明）。\n")
+    print("真实参照：30 首古筝曲的 16 音不重叠窗（与表3 GT 行同口径）。\n")
 
     count = 300
     results = {}

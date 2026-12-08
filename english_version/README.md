@@ -32,7 +32,6 @@ This paper proposes a pentatonic melody generation model completely driven by tr
 - numpy
 - matplotlib
 - midiutil
-- pretty_midi
 - pylatexenc
 
 Hardware execution additionally needs a QuantumCTek cloud account; every statistic in the main tables is produced by classical simulation.
@@ -102,7 +101,6 @@ python prior_prep.py
 ├── BMA.py                   # Native quantum baseline model
 ├── RuleBased.py             # Traditional hard-rule method
 ├── comparison_experiment.py # Comparison experiment: four models, four metrics
-├── music_theory_analysis.md  # Music theory analysis
 └── LICENSE                  # Open source license
 ```
 

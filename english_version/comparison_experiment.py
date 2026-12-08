@@ -3,17 +3,17 @@
 Comparison experiment: sample 4-measure melodies repeatedly and export MIDI plus
 pitch-contour plots (demonstration script).
 
-Important note on what this script is and is not. The GT here is the 16-note
-windows of the 6 MIDI files in `old music`, used for a quick demonstration only;
-it is NOT the reference behind the paper tables. Those 873 windows come from a
-30-piece MusicXML corpus, and the leave-one-piece-out cross-validation together
-with every reported statistic is produced by the scripts under reproduce/:
+The reference (GT) uses the same corpus and the same windowing as the paper: the
+873 non-overlapping 16-note windows cut from the 30-piece guzheng MusicXML corpus
+(supplementary/corpus/zheng_sequences.json), i.e. the GT row of Table 3. The
+leave-one-piece-out cross-validation and every reported statistic are produced by
+the scripts under reproduce/:
     python reproduce/lopo_zheng.py            # Table 3 (873 windows, 30 folds x 50)
     python reproduce/diag_lsi_ablation.py     # Table 4 (ablation, full corpus x 1000)
     python reproduce/diversity_zheng.py       # Table 6 (diversity and novelty)
 
 Models:
-1. GT (Ground Truth): non-overlapping 16-note windows of 6 traditional pieces
+1. GT (Ground Truth): 873 non-overlapping 16-note windows of the 30 guzheng pieces
 2. WPIM (Ours): the Weighted Phase Interference Model proposed here, with the
    phase sampled by the single-qubit interference unit
 3. Native BMA: native quantum baseline (4 qubits, N = 16, r = 1)
@@ -28,9 +28,9 @@ Metrics:
 """
 import os
 import sys
+import json
 import random
 import numpy as np
-import pretty_midi
 import matplotlib.pyplot as plt
 from midiutil import MIDIFile
 
@@ -68,111 +68,38 @@ NOTE_PITCHES_ARRAY = np.array(NOTE_PITCHES)
 LEGAL_DISTANCES = {0, 2, 3, 4, 5, 7, 9}
 D = {(i, j) for i in range(5) for j in range(5) if abs(NOTE_PITCHES_ARRAY[i] - NOTE_PITCHES_ARRAY[j]) in LEGAL_DISTANCES}
 LEGAL_STATES = ["000", "001", "010", "011", "100"]
-# Reference corpus: 6 traditional pieces. (283-Wbase holds phrase slices of them, but a
-# slice has a median of only 3-7 notes and cannot form a 16-note window.)
-GT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'old music'))
+# Reference corpus: the 30 guzheng pieces (supplementary/corpus/zheng_sequences.json,
+# 14,264 degree events in 42 segments, 873 non-overlapping 16-note windows). Same data
+# and same windowing rule as reproduce/lopo_zheng.py.
+SEQ_PATH = os.path.abspath(os.path.join(
+    os.path.dirname(__file__), '..', 'supplementary', 'corpus', 'zheng_sequences.json'))
 GT_WINDOW = 16          # notes per window, matching the output length of the generators
-PENTATONIC_GAPS = (2, 2, 3, 2)   # gaps between adjacent pentatonic degrees (Gong..Yu)
 
 
-def load_ground_truth_sequences(root=None):
-    """Map each of the 6 pieces onto pentatonic degrees and cut non-overlapping windows.
+def load_ground_truth_sequences(path=None):
+    """Cut every non-overlapping 16-note window out of the 30-piece corpus (873 in total).
 
-    Three differences from the earlier implementation:
-    1. Pitches no longer have to be exactly MIDI 60/62/64/67/69. That requirement
-       discarded every piece not in C Gong and drove the Gong count to zero. Instead
-       the mode is inferred per piece and mapped to 0-4, i.e. each piece is
-       transposed to C Gong.
-    2. Multi-track files are reduced to their monophonic melody track first (Liu Qing
-       Niang is a 12-track ensemble).
-    3. Every non-overlapping window is used, with no random resampling, so the
-       sample size is reported as it is.
+    The corpus was segmented at key changes, stripped of non-pentatonic pitches and had
+    runs of equal degrees merged before it was stored, with degrees as 0 = Gong ... 4 = Yu.
+    Windows are cut inside each segment only and never span a segment (no reading across a
+    modulation), exactly as in windows_of_segments of reproduce/lopo_zheng.py. None of the
+    three metrics looks at durations, so they are filled with the uniform value 1.0.
     """
-    if root is None:
-        root = GT_ROOT
-    if not os.path.isdir(root):
-        raise RuntimeError(f"GT corpus directory not found: {root}")
+    path = path or SEQ_PATH
+    if not os.path.isfile(path):
+        raise RuntimeError(f"GT corpus not found: {path}")
 
     windows = []
-    for filename in sorted(os.listdir(root)):
-        if not filename.lower().endswith(('.mid', '.midi')):
-            continue
-        try:
-            pm = pretty_midi.PrettyMIDI(os.path.join(root, filename))
-        except Exception:
-            continue
-
-        events = _melody_track_events(pm)
-        if len(events) < GT_WINDOW:
-            continue
-
-        scale = _infer_pentatonic([p for _, p in events])
-        if scale is None:
-            continue
-
-        degrees = _to_degrees([p for _, p in events], scale)
-        degrees = _merge_repeats(degrees)
-        for i in range(0, len(degrees) - GT_WINDOW + 1, GT_WINDOW):
-            windows.append((degrees[i:i + GT_WINDOW], [1.0] * GT_WINDOW))
+    with open(path, encoding="utf-8") as f:
+        corpus = json.load(f)
+    for piece in corpus.values():
+        for seg in piece["segments_seq"]:
+            for i in range(0, len(seg) - GT_WINDOW + 1, GT_WINDOW):
+                windows.append((list(seg[i:i + GT_WINDOW]), [1.0] * GT_WINDOW))
 
     if not windows:
-        raise RuntimeError(f"Could not load GT pieces: {root} holds no usable pentatonic MIDI")
+        raise RuntimeError(f"No {GT_WINDOW}-note window could be cut from {path}")
     return windows
-
-
-def _melody_track_events(pm):
-    """Return [(start, pitch)] for the monophonic melody.
-
-    A single-track file is used as is. For multi-track files, among the tracks
-    with at least 100 notes and no simultaneous onsets, the one with the highest
-    median pitch (the highest melodic voice) is taken. The rule is fixed and
-    reproducible.
-    """
-    tracks = []
-    for inst in pm.instruments:
-        notes = sorted(inst.notes, key=lambda n: n.start)
-        if len(notes) < 100:
-            continue
-        onsets = [n.start for n in notes]
-        collisions = sum(1 for a, b in zip(onsets, onsets[1:]) if b - a < 0.03)
-        median_pitch = float(np.median([n.pitch for n in notes]))
-        tracks.append((collisions, -median_pitch, notes))
-    if not tracks:
-        # Fallback for short pieces with fewer than 100 notes
-        notes = sorted([n for inst in pm.instruments for n in inst.notes], key=lambda n: n.start)
-        return [(n.start, n.pitch) for n in notes]
-    monophonic = [t for t in tracks if t[0] == 0] or tracks
-    monophonic.sort(key=lambda t: (t[0], t[1]))
-    return [(n.start, n.pitch) for n in monophonic[0][2]]
-
-
-def _infer_pentatonic(pitches):
-    """Infer the pentatonic mode from pitch-class counts; return 5 classes from Gong, else None."""
-    if not pitches:
-        return None
-    counts = np.bincount([p % 12 for p in pitches], minlength=12)
-    top = sorted(np.argsort(-counts, kind='stable')[:5].tolist())
-    for r in range(5):
-        rot = [top[(r + i) % 5] for i in range(5)]
-        gaps = tuple((rot[(i + 1) % 5] - rot[i]) % 12 for i in range(4))
-        if gaps == PENTATONIC_GAPS:
-            return rot
-    return None
-
-
-def _to_degrees(pitches, scale):
-    """Map pitches to degrees (0 = Gong ... 4 = Yu), dropping out-of-mode notes."""
-    index = {pc: i for i, pc in enumerate(scale)}
-    return [index[p % 12] for p in pitches if (p % 12) in index]
-
-
-def _merge_repeats(degrees):
-    """Merge runs of the same degree so a split long note does not inflate self-transitions."""
-    merged = []
-    for d in degrees:
-        if not merged or merged[-1] != d:
-            merged.append(d)
-    return merged
 
 random.seed(1234)
 np.random.seed(1234)
@@ -432,7 +359,8 @@ def main():
     print("=" * 88)
     print("Four models, three metrics (300 samples each; Table 3 uses 30 folds x 50)")
     print("=" * 88)
-    print("Reference here: 16-note windows of the 6 demo MIDI files, NOT the 873-window\ncalibration of the paper (see the module docstring).\n")
+    print("Reference here: 16-note non-overlapping windows of the 30 guzheng pieces, "
+          "the same definition as the GT row of Table 3.\n")
 
     count = 300
     results = {}

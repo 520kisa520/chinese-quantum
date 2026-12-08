@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """30 首古筝曲留一曲交叉验证（Leave-One-Piece-Out），重算表3/表4。
 
-与 lopo.py 同构，差异仅在语料：由 6 首 MIDI 换为 30 首 MusicXML（调号切段 + 偏音过滤 + 同音合并）。
-每折留一首：其余 29 首重建 W，测试曲目各段切 16 音窗作 GT；三模型各生成 50 条。
+语料：30 首 MusicXML（调号切段 + 偏音过滤 + 同音合并，14264 个音级事件、42 段）。
+每折留一首：其余 29 首重建 W，测试曲目各段切 16 音窗作 GT（合计 873 窗）；
+三模型各生成 50 条。
 """
 from __future__ import annotations
 import json

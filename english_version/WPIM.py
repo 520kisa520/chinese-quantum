@@ -12,7 +12,7 @@ from midiutil import MIDIFile
 
 # Every circuit is built with the QuantumCTek SDK cqlib and exported as QCIS;
 # nothing is constructed or transpiled through Qiskit.
-# Runtime: Python 3.10 with cqlib / numpy / matplotlib / pretty_midi / midiutil
+# Runtime: Python 3.10 with cqlib / numpy / matplotlib / midiutil
 # (see requirements.txt).
 
 
@@ -50,33 +50,25 @@ NOTE_DURATION_PROBS = {
     -1.0: 0.05,
 }
 
-# Transition counts. By default these are loaded from w_base.json in this directory:
-# 30 guzheng pieces (MusicXML, split by key signature, non-pentatonic notes filtered,
-# consecutive unisons merged), 14222 transitions in total. The generating script is
-# reproduce/zheng_wbase.py. If the json is missing, the legacy six-piece matrix below is
-# used instead. The diagonal is 0 because merging consecutive unisons folds a repeated
-# note into one sustained event, not because it was zeroed by hand.
+# Transition counts: loaded from w_base.json next to this file -- the 30-piece guzheng
+# corpus (MusicXML, segmented at key changes, non-pentatonic pitches dropped, runs of
+# equal degrees merged; 14,222 transitions). Rebuild with reproduce/zheng_wbase.py.
+# The diagonal is zero because merging equal degrees collapses a run of self-transitions
+# into one sustain, not because it was zeroed by hand.
+# A missing file is an error: any silent fallback hands the reproducer numbers that do
+# not match Tables 3-4 of the paper.
 def _load_w_base_counts():
-    try:
-        p = Path(__file__).resolve().parent / "w_base.json"
-        data = json.loads(p.read_text(encoding="utf-8"))
-        return np.array(data["counts"], dtype=float), int(data.get("total_transitions", 0))
-    except Exception as exc:
-        # A silent fallback hands the reproducer numbers that disagree with the
-        # manuscript, so it must be loud.
-        import sys as _sys
-        print(f"[WARN] w_base.json could not be loaded ({exc}); falling back to the "
-              "legacy six-piece matrix (1940 transitions). That calibration does NOT match "
-              "Tables 3-4 and must not be used for reported results.",
-              file=_sys.stderr)
-        legacy = np.array([
-            [  0,  75,  55,  50, 210],
-            [173,   0, 117,  33,  23],
-            [ 39, 190,   0, 137,  14],
-            [ 60,  62, 186,   0, 134],
-            [120,  19,  20, 223,   0],
-        ])
-        return legacy, 1940
+    p = Path(__file__).resolve().parent / "w_base.json"
+    if not p.is_file():
+        raise FileNotFoundError(
+            f"Required data file missing: {p} (30 pieces, 14,222 transitions). "
+            "Rebuild it with python reproduce/zheng_wbase.py from "
+            "supplementary/corpus/zheng_sequences.json."
+        )
+    data = json.loads(p.read_text(encoding="utf-8"))
+    counts = np.array(data["counts"], dtype=float)
+    return counts, int(data.get("total_transitions", int(counts.sum())))
+
 
 W_BASE_COUNTS, W_BASE_TOTAL_TRANSITIONS = _load_w_base_counts()
 

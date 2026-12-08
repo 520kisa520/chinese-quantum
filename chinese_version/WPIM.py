@@ -11,7 +11,7 @@ from pathlib import Path
 from midiutil import MIDIFile
 
 # 量子线路一律由国盾官方 SDK cqlib 直接构建并导出 QCIS 指令，不经 Qiskit 构建或编译。
-# 运行环境：python 3.10，依赖见 requirements.txt（cqlib / numpy / matplotlib / pretty_midi / midiutil）。
+# 运行环境：python 3.10，依赖见 requirements.txt（cqlib / numpy / matplotlib / midiutil）。
 
 
 LEGAL_STATES = ["000", "001", "010", "011", "100"]
@@ -48,29 +48,22 @@ NOTE_DURATION_PROBS = {
     -1.0: 0.05,
 }
 
-# 转移频次矩阵。默认从同目录 w_base.json 加载 30 首古筝曲语料（MusicXML，调号切段 +
-# 偏音过滤 + 同音合并，共 14222 次转移），生成脚本见 reproduce/zheng_wbase.py；
-# 若 json 缺失则回退下方六首旧口径。对角线为 0 是因为合并同音级后连续自转移被归并为
-# 一次持续，并非人为置零。
+# 转移频次矩阵：从同目录 w_base.json 加载 30 首古筝曲语料（MusicXML，调号切段 +
+# 偏音过滤 + 同音合并，共 14222 次转移），生成脚本见 reproduce/zheng_wbase.py。
+# 对角线为 0 是因为合并同音级后连续自转移被归并为一次持续，并非人为置零。
+# 文件缺失时直接报错：任何静默回退都会让复现者拿到与稿件表3/表4 不符的数字。
 def _load_w_base_counts():
-    try:
-        p = Path(__file__).resolve().parent / "w_base.json"
-        data = json.loads(p.read_text(encoding="utf-8"))
-        return np.array(data["counts"], dtype=float), int(data.get("total_transitions", 0))
-    except Exception as exc:
-        # 静默回退会让复现者得到与稿件不符的数字，故必须显式告警。
-        import sys as _sys
-        print(f"[WARN] w_base.json 加载失败（{exc}）；已回退六首旧口径（1940 次转移）。"
-              "该口径与表3/表4 不符，仅供调试，结果不可用于论文。",
-              file=_sys.stderr)
-        legacy = np.array([
-            [  0,  75,  55,  50, 210],
-            [173,   0, 117,  33,  23],
-            [ 39, 190,   0, 137,  14],
-            [ 60,  62, 186,   0, 134],
-            [120,  19,  20, 223,   0],
-        ])
-        return legacy, 1940
+    p = Path(__file__).resolve().parent / "w_base.json"
+    if not p.is_file():
+        raise FileNotFoundError(
+            f"缺少必需数据文件 {p}（30 首语料、14222 次转移）。"
+            "可用 python reproduce/zheng_wbase.py 从 supplementary/corpus/"
+            "zheng_sequences.json 重建。"
+        )
+    data = json.loads(p.read_text(encoding="utf-8"))
+    counts = np.array(data["counts"], dtype=float)
+    return counts, int(data.get("total_transitions", int(counts.sum())))
+
 
 W_BASE_COUNTS, W_BASE_TOTAL_TRANSITIONS = _load_w_base_counts()
 

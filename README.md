@@ -32,7 +32,6 @@ chinese quantum/
 │   ├── BMA.py                # Native quantum baseline model
 │   ├── RuleBased.py          # Traditional hard-rule method
 │   ├── comparison_experiment.py  # Four models, four metrics comparison
-│   ├── music_theory_analysis.md  # Music theory analysis
 │   ├── example_outputs/      # Local output of the scripts (not committed)
 │   ├── w_base.json          # Corpus transition counts (30 pieces, 14222 transitions)
 │   └── requirements.txt      # Dependencies
@@ -43,7 +42,6 @@ chinese quantum/
     ├── BMA.py                # Native quantum baseline model
     ├── RuleBased.py          # Traditional hard-rule method
     ├── comparison_experiment.py  # Four models, four metrics comparison
-    ├── music_theory_analysis.md  # Music theory analysis
     ├── example_outputs/      # Local output of the scripts (not committed)
     ├── w_base.json           # Corpus transition counts
     └── requirements.txt      # Dependencies
@@ -128,7 +126,7 @@ hardware/                     # Section 4.2.4 / Table 5 reproduction (cqlib -> Q
 ### Prerequisites
 - Python 3.10
 - `cqlib` — the official QuantumCTek SDK (circuit construction, QCIS export, local statevector simulation)
-- `numpy`, `matplotlib`, `midiutil`, `pretty_midi`, `pylatexenc`
+- `numpy`, `matplotlib`, `midiutil`, `pylatexenc`
 - A QuantumCTek cloud account, only if you want to run on hardware; every statistic in
   the paper is produced by classical simulation
 
@@ -282,7 +280,7 @@ than real melodies, sitting between them and the high-randomness baselines.
   per-note pitch verification.
 
 ### Analysis Files
-- `music_theory_analysis.md` - Detailed music theory
+- `reproduce/` - Scripts behind Tables 3, 4 and 6, with their JSON outputs
 - `supplementary/` - Listening examples (MIDI + audio, 12 files) and reproduction scripts
 
 ## Future Development

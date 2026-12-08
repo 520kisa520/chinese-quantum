@@ -33,7 +33,6 @@
 - numpy
 - matplotlib
 - midiutil
-- pretty_midi
 - pylatexenc
 
 真机执行另需国盾量子云账号；本文主表全部统计量均由经典模拟产生。
@@ -103,7 +102,6 @@ python prior_prep.py
  ├── BMA.py                   # 原生量子基线模型
  ├── RuleBased.py             # 传统硬规则方法
  ├── comparison_experiment.py # 对照实验：四模型四指标对比
- ├── music_theory_analysis.md  # 音乐理论分析
  └── LICENSE                  # 开源许可证
  ```
 

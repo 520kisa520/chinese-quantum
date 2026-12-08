@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """30 首古筝曲留一曲交叉验证口径下重算多样性与新颖性（GT n=873，与表3 lopo_zheng.json 同口径）。
 
-与 diversity_lopo.py（6 首）同构，差异仅在语料与相位口径：
+口径：
 - 语料：30 首 MusicXML（调号切段 + 偏音过滤 + 同音合并），复用 lopo_zheng.piece_segments
 - 相位：bounded（φ=π(1−W/Wmax)）、末音不强制归宫（force_last_gong=False），与表3 完全一致
 
