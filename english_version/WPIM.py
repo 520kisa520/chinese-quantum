@@ -323,7 +323,15 @@ _INTERFERENCE_RNG = np.random.default_rng(2026)
 
 
 def reset_interference_rng(seed: int = 2026) -> None:
-    """Reset the interference-unit RNG so external experiments can fix the seed."""
+    """Reset the interference-unit RNG.
+
+    Caveat: every reported number depends on this stream advancing continuously
+    in a fixed order within one run. Calling it inside the generation loop (for
+    example once per fold) rewrites the interference sample sequence, and the
+    samples behind Tables 3, 4, 6 and the 12 supplementary melodies will no
+    longer reproduce. Call it once before a run, or from a standalone
+    verification script, and nowhere else.
+    """
     global _INTERFERENCE_RNG
     _INTERFERENCE_RNG = np.random.default_rng(seed)
 

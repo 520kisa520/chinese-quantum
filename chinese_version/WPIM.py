@@ -308,7 +308,13 @@ _INTERFERENCE_RNG = np.random.default_rng(2026)
 
 
 def reset_interference_rng(seed: int = 2026) -> None:
-    """重置干涉单元随机源，便于外部实验指定种子。"""
+    """重置干涉单元随机源。
+
+    注意：论文中的全部结果都依赖该随机源「在单次运行中按固定顺序连续推进」。
+    若在生成循环内部调用本函数（例如每折重置），干涉采样序列会被改写，
+    表3/表4/表6 与补充材料的 12 条样本都将不再复现——本函数只应在
+    单次运行开始前调用一次，或在独立核验脚本中使用。
+    """
     global _INTERFERENCE_RNG
     _INTERFERENCE_RNG = np.random.default_rng(seed)
 
