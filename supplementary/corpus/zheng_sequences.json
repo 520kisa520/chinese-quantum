@@ -5,6 +5,8 @@
     "degrees_per_seg": [
       423
     ],
+    "transitions": 422,
+    "pseudo_transitions": 37,
     "segments_seq": [
       [
         3,
@@ -439,6 +441,8 @@
     "degrees_per_seg": [
       349
     ],
+    "transitions": 348,
+    "pseudo_transitions": 13,
     "segments_seq": [
       [
         2,
@@ -799,6 +803,8 @@
     "degrees_per_seg": [
       972
     ],
+    "transitions": 971,
+    "pseudo_transitions": 42,
     "segments_seq": [
       [
         1,
@@ -1782,6 +1788,8 @@
     "degrees_per_seg": [
       315
     ],
+    "transitions": 314,
+    "pseudo_transitions": 38,
     "segments_seq": [
       [
         1,
@@ -2108,6 +2116,8 @@
     "degrees_per_seg": [
       509
     ],
+    "transitions": 508,
+    "pseudo_transitions": 35,
     "segments_seq": [
       [
         3,
@@ -2628,6 +2638,8 @@
     "degrees_per_seg": [
       129
     ],
+    "transitions": 128,
+    "pseudo_transitions": 9,
     "segments_seq": [
       [
         2,
@@ -2768,6 +2780,8 @@
     "degrees_per_seg": [
       130
     ],
+    "transitions": 129,
+    "pseudo_transitions": 33,
     "segments_seq": [
       [
         1,
@@ -2909,6 +2923,8 @@
     "degrees_per_seg": [
       177
     ],
+    "transitions": 176,
+    "pseudo_transitions": 28,
     "segments_seq": [
       [
         3,
@@ -3097,6 +3113,8 @@
     "degrees_per_seg": [
       176
     ],
+    "transitions": 175,
+    "pseudo_transitions": 72,
     "segments_seq": [
       [
         3,
@@ -3284,6 +3302,8 @@
     "degrees_per_seg": [
       295
     ],
+    "transitions": 294,
+    "pseudo_transitions": 74,
     "segments_seq": [
       [
         1,
@@ -3590,6 +3610,8 @@
     "degrees_per_seg": [
       242
     ],
+    "transitions": 241,
+    "pseudo_transitions": 89,
     "segments_seq": [
       [
         2,
@@ -3843,6 +3865,8 @@
     "degrees_per_seg": [
       718
     ],
+    "transitions": 717,
+    "pseudo_transitions": 15,
     "segments_seq": [
       [
         0,
@@ -4572,6 +4596,8 @@
     "degrees_per_seg": [
       231
     ],
+    "transitions": 230,
+    "pseudo_transitions": 78,
     "segments_seq": [
       [
         3,
@@ -4816,6 +4842,8 @@
       38,
       142
     ],
+    "transitions": 372,
+    "pseudo_transitions": 110,
     "segments_seq": [
       [
         1,
@@ -5206,6 +5234,8 @@
     "degrees_per_seg": [
       229
     ],
+    "transitions": 228,
+    "pseudo_transitions": 89,
     "segments_seq": [
       [
         4,
@@ -5447,6 +5477,8 @@
       593,
       507
     ],
+    "transitions": 1098,
+    "pseudo_transitions": 38,
     "segments_seq": [
       [
         2,
@@ -6560,6 +6592,8 @@
     "degrees_per_seg": [
       922
     ],
+    "transitions": 921,
+    "pseudo_transitions": 34,
     "segments_seq": [
       [
         2,
@@ -7493,6 +7527,8 @@
     "degrees_per_seg": [
       450
     ],
+    "transitions": 449,
+    "pseudo_transitions": 174,
     "segments_seq": [
       [
         1,
@@ -7954,6 +7990,8 @@
     "degrees_per_seg": [
       421
     ],
+    "transitions": 420,
+    "pseudo_transitions": 190,
     "segments_seq": [
       [
         1,
@@ -8388,6 +8426,8 @@
       128,
       39
     ],
+    "transitions": 173,
+    "pseudo_transitions": 86,
     "segments_seq": [
       [
         3,
@@ -8583,6 +8623,8 @@
       36,
       98
     ],
+    "transitions": 1044,
+    "pseudo_transitions": 126,
     "segments_seq": [
       [
         2,
@@ -9651,6 +9693,8 @@
     "degrees_per_seg": [
       584
     ],
+    "transitions": 583,
+    "pseudo_transitions": 165,
     "segments_seq": [
       [
         3,
@@ -10246,6 +10290,8 @@
     "degrees_per_seg": [
       558
     ],
+    "transitions": 557,
+    "pseudo_transitions": 124,
     "segments_seq": [
       [
         0,
@@ -10815,6 +10861,8 @@
     "degrees_per_seg": [
       1107
     ],
+    "transitions": 1106,
+    "pseudo_transitions": 59,
     "segments_seq": [
       [
         2,
@@ -11935,6 +11983,8 @@
       63,
       7
     ],
+    "transitions": 82,
+    "pseudo_transitions": 37,
     "segments_seq": [
       [
         2,
@@ -12035,6 +12085,8 @@
     "degrees_per_seg": [
       821
     ],
+    "transitions": 820,
+    "pseudo_transitions": 19,
     "segments_seq": [
       [
         1,
@@ -12868,6 +12920,8 @@
       118,
       203
     ],
+    "transitions": 319,
+    "pseudo_transitions": 35,
     "segments_seq": [
       [
         1,
@@ -13202,6 +13256,8 @@
     "degrees_per_seg": [
       719
     ],
+    "transitions": 718,
+    "pseudo_transitions": 15,
     "segments_seq": [
       [
         0,
@@ -13932,6 +13988,8 @@
     "degrees_per_seg": [
       369
     ],
+    "transitions": 368,
+    "pseudo_transitions": 13,
     "segments_seq": [
       [
         0,
@@ -14312,6 +14370,8 @@
     "degrees_per_seg": [
       312
     ],
+    "transitions": 311,
+    "pseudo_transitions": 51,
     "segments_seq": [
       [
         4,

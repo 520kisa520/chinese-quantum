@@ -16,7 +16,7 @@ This project implements a novel approach to generating pentatonic melodies using
 
 - **Quantum-Inspired Algorithm**: The quantum contribution is a single-qubit interference unit (`|0> -> H -> RZ(theta) -> H`), executed with cqlib native gates and submitted as QCIS; its measured `M = 2*P(|0>)` modulates note-by-note sampling along an accumulated phase path. The binary Grover structural prior is a documented negative result (r = 0, no amplification) and is no longer in the generation path
 - **Neo-Riemannian Theory Adaptation**: Adapts Western music theory concepts to Chinese pentatonic scales
-- **Hardware-Verified Interference Unit**: Executed on the QuantumCTek superconducting device `gd_qc1` (qubit Q62); the eight-point interference fringe matches `(1+cos theta)/2` with uncorrected TVD 0.0159 and 0.0161 in two independent runs (visibility 0.919 / 0.917)
+- **Hardware-Verified Interference Unit**: Executed on the QuantumCTek superconducting device `gd_qc1` (qubit Q62); the eight-point interference fringe matches `(1+cos theta)/2` with uncorrected TVD 0.0159, 0.0161 and 0.0242 in three independent runs (visibility 0.919 / 0.917 / 0.897)
 - **Dual-Language Support**: Available in both Chinese and English versions
 
 ## Directory Structure
@@ -51,7 +51,7 @@ supplementary/                # Listening examples: 12 MIDI + WAV (4 conditions 
 hardware/                     # Section 4.2.4 / Table 5 reproduction (cqlib -> QCIS -> gd_qc1)
 ├── interferometry_gd_qc1.py  # Single-qubit interference unit, offline verify + live submit
 ├── README.md
-└── results/                  # Archived job records and per-point probabilities (two runs)
+└── results/                  # Archived job records and per-point probabilities (three runs)
 ```
 
 ## Core Components
@@ -168,9 +168,10 @@ python RuleBased.py
 
 ### Interference Unit (the quantum contribution)
 - **Qubit count**: 1; gates H–RZ–H, depth 3, CX = 0; QCIS submitted directly through `cqlib`
-- **Hardware (`gd_qc1`, Q62, 1024 shots)**: 8 phase points + 2 readout calibrations, two
-  independent submissions; uncorrected TVD 0.0159 (run 1) and 0.0161 (run 2), visibility
-  0.919 / 0.917. Readout matrices P(0|0) = 0.988, P(0|1) = 0.023 and 0.997 / 0.042.
+- **Hardware (`gd_qc1`, Q62, 1024 shots)**: 8 phase points + 2 readout calibrations, three
+  independent submissions (the first two half an hour apart, the third six days later);
+  uncorrected TVD 0.0159 / 0.0161 / 0.0242, visibility 0.919 / 0.917 / 0.897. Readout
+  matrices P(0|0) = 0.988, 0.997, 0.992 and P(0|1) = 0.023, 0.042, 0.029.
 - **Generation path**: `M` is sampled from the cqlib statevector simulator at 1024 shots
   (`interference_unit` in `WPIM.py`); Table 3/4 statistics are classically simulated, no row
   comes from hardware.

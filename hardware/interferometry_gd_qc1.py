@@ -15,7 +15,7 @@ Two modes
 ---------
 verify   Offline check of Table 5 from the archived job records in ``results/``.
          Needs no credentials and no network. This is how a reader confirms the
-         sixteen measured values, the visibility and the two TVD figures.
+         twenty-four measured values (three runs), the visibilities and the TVDs.
 submit   Live re-run on gd_qc1. Needs ``CTEK_LOGIN_KEY`` in the environment (or
          ``~/.ctek/key``) plus hardware permission for the account.
 
@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -41,6 +42,25 @@ MACHINE = "gd_qc1"
 QUBIT = 62          # physical qubit Q62
 SHOTS = 1024
 N_POINTS = 8
+
+
+def load_login_key() -> str:
+    """Login key from ``CTEK_LOGIN_KEY``, else ``~/.ctek/key``.
+
+    The key is a personal API token from the platform's user centre. It is never
+    stored in the repository and never printed.
+    """
+    key = os.environ.get("CTEK_LOGIN_KEY", "").strip()
+    if key:
+        return key
+    p = Path.home() / ".ctek" / "key"
+    if p.is_file():
+        key = p.read_text(encoding="utf-8").strip()
+        if key:
+            return key
+    raise SystemExit(
+        "No login key: export CTEK_LOGIN_KEY='...' or write the token to ~/.ctek/key"
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -118,7 +138,8 @@ def f4(x: float) -> str:
 
 def cmd_verify(_a) -> None:
     files = [("run 1", RESULTS / "jobs_run1.json", RESULTS / "table5_run1.json"),
-             ("run 2", RESULTS / "jobs_run2.json", RESULTS / "table5_run2.json")]
+             ("run 2", RESULTS / "jobs_run2.json", RESULTS / "table5_run2.json"),
+             ("run 3", RESULTS / "jobs_run3.json", RESULTS / "table5_run3.json")]
 
     table: dict[str, dict] = {}
     for label, job_path, res_path in files:
@@ -155,18 +176,21 @@ def cmd_verify(_a) -> None:
 
     # ---- print exactly the shape of Table 5 ----
     print("Table 5. Single-qubit interference unit on gd_qc1 (8 points x 1024 shots)")
-    print(f"{'theta':>8}{'theory':>10}{'run 1':>10}{'run 2':>10}")
+    print(f"{'theta':>8}{'theory':>10}{'run 1':>10}{'run 2':>10}{'run 3':>10}")
     for i in range(N_POINTS):
         print(f"{table['run 1']['theta'][i]:>8.3f}"
               f"{f4(table['run 1']['ideal'][i]):>10}"
               f"{f4(table['run 1']['meas'][i]):>10}"
-              f"{f4(table['run 2']['meas'][i]):>10}")
+              f"{f4(table['run 2']['meas'][i]):>10}"
+              f"{f4(table['run 3']['meas'][i]):>10}")
     print(f"{'visibility':>8}{1.0:>10.3f}"
           f"{table['run 1']['visibility']:>10.3f}"
-          f"{table['run 2']['visibility']:>10.3f}")
+          f"{table['run 2']['visibility']:>10.3f}"
+          f"{table['run 3']['visibility']:>10.3f}")
     print(f"{'TVD':>8}{'--':>10}"
           f"{table['run 1']['tvd']:>10.4f}"
-          f"{table['run 2']['tvd']:>10.4f}")
+          f"{table['run 2']['tvd']:>10.4f}"
+          f"{table['run 3']['tvd']:>10.4f}")
 
     # ---- cross-check against the stored summary values ----
     print("\nCross-check against stored summary:")
@@ -200,9 +224,42 @@ def cmd_submit(a) -> None:
         print("\n(dry run: nothing submitted)")
         return
 
-    platform = GuoDunPlatform(login_key=None, machine_name=MACHINE)
+    platform = GuoDunPlatform(login_key=load_login_key(), machine_name=MACHINE)
     ids = platform.submit_job(circuit=progs, exp_name="interferometry", num_shots=a.shots)
     print(f"\nsubmitted {len(progs)} jobs: {ids}")
+
+    recs = platform.query_experiment(ids, max_wait_time=a.wait, sleep_time=5)
+    p0 = [p0_from_record(r, a.shots) for r in recs]
+    meas = np.array(p0[:len(thetas)])
+    ideal = (1.0 + np.cos(np.array(thetas))) / 2.0
+    m = metrics(ideal, meas)
+
+    print()
+    print(f"{'theta':>8} {'theory':>9} {'measured':>9}")
+    for t, i, v in zip(thetas, ideal, meas):
+        print(f"{t:8.3f} {i:9.4f} {v:9.4f}")
+    print(f"\nvisibility {m['visibility']:.3f}   TVD {m['tvd']:.4f}   KL {m['kl']:.4f}")
+    print(f"readout calibration P(|0>): prep|0>={p0[-2]:.4f}  prep|1>={p0[-1]:.4f}")
+
+    out = {
+        "machine": MACHINE,
+        "qubit": QUBIT,
+        "shots": a.shots,
+        "points": len(thetas),
+        "curve": [
+            {"theta": float(t), "ideal": float(i), "measured": float(v)}
+            for t, i, v in zip(thetas, ideal, meas)
+        ],
+        "visibility": m["visibility"],
+        "tvd": m["tvd"],
+        "kl": m["kl"],
+        "calibration_p0_prep0": float(p0[-2]),
+        "calibration_p0_prep1": float(p0[-1]),
+        "query_ids": ids,
+    }
+    dst = RESULTS / a.save
+    dst.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\nwritten {dst}")
 
 
 def main() -> None:
@@ -215,6 +272,10 @@ def main() -> None:
     s = sub.add_parser("submit", help="live run on gd_qc1")
     s.add_argument("--points", type=int, default=N_POINTS)
     s.add_argument("--shots", type=int, default=SHOTS)
+    s.add_argument("--wait", type=int, default=1800,
+                   help="seconds to wait for the jobs (default 1800)")
+    s.add_argument("--save", default="table5_run3.json",
+                   help="file name under results/ for the new run")
     s.add_argument("--dry-run", action="store_true", help="print the QCIS only")
     s.set_defaults(func=cmd_submit)
 

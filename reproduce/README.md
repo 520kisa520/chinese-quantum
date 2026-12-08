@@ -6,6 +6,7 @@ root, so the directory can be cloned and run anywhere.
 
 ```
 reproduce/
+├── zheng_extract.py      # MusicXML -> zheng_sequences.json (needs local scores)
 ├── zheng_wbase.py        # corpus (30 pieces) -> w_base.json        ~1 s
 ├── lopo_zheng.py         # Table 3, leave-one-piece-out CV
 ├── diag_lsi_ablation.py  # Table 4, mechanism ablation
@@ -38,12 +39,24 @@ outputs used in the paper, so a rerun should reproduce them byte for byte.
 ## Inputs
 
 - `../supplementary/corpus/zheng_sequences.json` — pitch-class sequences of the
-  30 guzheng pieces (42 segments). This file is the **frozen input** for every
-  script above.
+  30 guzheng pieces (42 segments, 14264 degree events, 14222 transitions). This
+  file is the **frozen input** for every script below it.
 - The MusicXML transcriptions the sequences were extracted from are **not
-  redistributed** here, so the extraction step (`zheng_extract.py`, kept out of
-  this directory) cannot be re-run from this repository alone. Its output is the
-  JSON above, which is what all reported numbers are computed from.
+  redistributed**, so `zheng_extract.py` cannot run from this repository alone.
+  It is included because it defines the extraction rule; with a local copy of the
+  scores, point `ZHENG_DIR` at them and use `--check` to confirm that a fresh
+  extraction reproduces the committed `segments_seq` exactly.
+
+## Pseudo-transitions
+
+Dropping non-pentatonic pitches is a projection, and a projection can create
+adjacency that the score did not have: two retained notes end up next to each
+other with a removed pitch in between. `zheng_sequences.json` stores the count
+per piece as `pseudo_transitions` alongside `transitions`; the corpus total is
+1928 / 14222 = 13.6%. This is a property of the projection itself, not of any
+generator, so the transitions are kept as they are — removing them would leave
+the weight matrix and the evaluation windows describing different sequences.
+The figure is quoted in Section 3.2.2.
 
 ## Environment
 

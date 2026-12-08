@@ -15,7 +15,7 @@ supplementary/
 ├── corpus/zheng_sequences.json    the 30 pieces as pitch-class segments (14,222 transitions,
 │                                  873 non-overlapping 16-note windows)
 ├── interference/
-│   └── table5_interference_curve.csv   8-point hardware curve, both independent runs
+│   └── table5_interference_curve.csv   8-point hardware curve, three independent runs
 ├── make_examples.py               regenerates melodies/*.mid and manifest.json
 └── tools/
     ├── midi2wav.swift             offline MIDI renderer (macOS AVAudioEngine, GS DLS bank)
@@ -82,7 +82,7 @@ Both steps are deterministic: re-running them reproduces the committed files byt
 `ideal_P0 = (1 + cos θ)/2`, the measured P(|0⟩) of both independent runs on `gd_qc1`
 (1024 shots each), and the readout-corrected values. The averaged TVD is the mean of the
 per-point `|p − q|`: for a binary outcome this equals the total-variation distance
-`½(|p − q| + |(1−p) − (1−q)|)`, i.e. 0.0159 (run 1) and 0.0161 (run 2). Raw job records are in
+`½(|p − q| + |(1−p) − (1−q)|)`, i.e. 0.0159, 0.0161 and 0.0242 for runs 1-3. Raw job records are in
 `../hardware/results/`.
 
 ## 中文说明
@@ -104,5 +104,7 @@ python diag_lsi_ablation.py   # Table 4
 python diversity_zheng.py     # Table 6
 ```
 
-`corpus/zheng_sequences.json` is the frozen input to all of them. The MusicXML transcriptions the
-sequences were extracted from are not redistributed, so the extraction step itself is not included.
+`corpus/zheng_sequences.json` is the frozen input to all of them. It carries `transitions`
+and `pseudo_transitions` per piece (corpus total 14,222 and 1,928, i.e. 13.6%). The MusicXML
+transcriptions the sequences were extracted from are not redistributed; the extraction rule
+itself is in `reproduce/zheng_extract.py`, which runs against a local copy of the scores.

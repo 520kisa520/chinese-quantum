@@ -1,0 +1,104 @@
+{
+  "runs": [
+    {
+      "kind": "th00",
+      "machine": "gd_qc1",
+      "query_id": "2130328910200836097",
+      "shots": 1024,
+      "theta": 0.0,
+      "qcis": "H Q62\nRZ Q62 0\nH Q62\nM Q62",
+      "is_verify": false,
+      "submitted_at": "2026-12-08T23:49:31+08:00"
+    },
+    {
+      "kind": "th01",
+      "machine": "gd_qc1",
+      "query_id": "2130328910200836099",
+      "shots": 1024,
+      "theta": 0.7853981633974483,
+      "qcis": "H Q62\nRZ Q62 0.7853981633974483\nH Q62\nM Q62",
+      "is_verify": false,
+      "submitted_at": "2026-12-08T23:49:31+08:00"
+    },
+    {
+      "kind": "th02",
+      "machine": "gd_qc1",
+      "query_id": "2130328910200836101",
+      "shots": 1024,
+      "theta": 1.5707963267948966,
+      "qcis": "H Q62\nRZ Q62 1.5707963267948966\nH Q62\nM Q62",
+      "is_verify": false,
+      "submitted_at": "2026-12-08T23:49:31+08:00"
+    },
+    {
+      "kind": "th03",
+      "machine": "gd_qc1",
+      "query_id": "2130328910200836103",
+      "shots": 1024,
+      "theta": 2.356194490192345,
+      "qcis": "H Q62\nRZ Q62 2.356194490192345\nH Q62\nM Q62",
+      "is_verify": false,
+      "submitted_at": "2026-12-08T23:49:31+08:00"
+    },
+    {
+      "kind": "th04",
+      "machine": "gd_qc1",
+      "query_id": "2130328910200836105",
+      "shots": 1024,
+      "theta": 3.141592653589793,
+      "qcis": "H Q62\nRZ Q62 3.141592653589793\nH Q62\nM Q62",
+      "is_verify": false,
+      "submitted_at": "2026-12-08T23:49:31+08:00"
+    },
+    {
+      "kind": "th05",
+      "machine": "gd_qc1",
+      "query_id": "2130328910200836107",
+      "shots": 1024,
+      "theta": 3.9269908169872414,
+      "qcis": "H Q62\nRZ Q62 3.9269908169872414\nH Q62\nM Q62",
+      "is_verify": false,
+      "submitted_at": "2026-12-08T23:49:31+08:00"
+    },
+    {
+      "kind": "th06",
+      "machine": "gd_qc1",
+      "query_id": "2130328910200836109",
+      "shots": 1024,
+      "theta": 4.71238898038469,
+      "qcis": "H Q62\nRZ Q62 4.71238898038469\nH Q62\nM Q62",
+      "is_verify": false,
+      "submitted_at": "2026-12-08T23:49:31+08:00"
+    },
+    {
+      "kind": "th07",
+      "machine": "gd_qc1",
+      "query_id": "2130328910200836111",
+      "shots": 1024,
+      "theta": 5.497787143782138,
+      "qcis": "H Q62\nRZ Q62 5.497787143782138\nH Q62\nM Q62",
+      "is_verify": false,
+      "submitted_at": "2026-12-08T23:49:31+08:00"
+    },
+    {
+      "kind": "calib0",
+      "machine": "gd_qc1",
+      "query_id": "2130328910200836113",
+      "shots": 1024,
+      "theta": null,
+      "qcis": "M Q62",
+      "is_verify": false,
+      "submitted_at": "2026-12-08T23:49:31+08:00"
+    },
+    {
+      "kind": "calib1",
+      "machine": "gd_qc1",
+      "query_id": "2130328910200836115",
+      "shots": 1024,
+      "theta": null,
+      "qcis": "X Q62\nM Q62",
+      "is_verify": false,
+      "submitted_at": "2026-12-08T23:49:31+08:00"
+    }
+  ]
+}
