@@ -91,3 +91,18 @@ per-point `|p − q|`: for a binary outcome this equals the total-variation dist
 分位”，中位样本与代表旋律图（中文版图 4／英文版图 6）的中位行完全一致（GT 第 429/857 窗，各模型第 751/1500 条），非人工挑选。
 音频由 macOS 内置 GS 音源离线渲染，逐音自相关核验音高，16/16 全部命中。`corpus/` 为 30 首曲目的
 音级序列，`interference/` 为表 5 的 8 点曲线（两次独立运行）。
+
+## Reproducing the main tables
+
+`../reproduce/` holds the scripts that produce Tables 3, 4 and 6, together with their committed
+outputs in `../reproduce/results/`. From that directory:
+
+```bash
+python zheng_wbase.py         # corpus -> w_base (13951 transitions)
+python lopo_zheng.py          # Table 3
+python diag_lsi_ablation.py   # Table 4
+python diversity_zheng.py     # Table 6
+```
+
+`corpus/zheng_sequences.json` is the frozen input to all of them. The MusicXML transcriptions the
+sequences were extracted from are not redistributed, so the extraction step itself is not included.

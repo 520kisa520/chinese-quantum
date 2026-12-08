@@ -1,10 +1,10 @@
 # Last updated in English
-# 面向五声调式的新里曼理论驱动旋律生成模型：量子启发的结构化概率方法
+# 加权相位干涉模型驱动的五声调式旋律生成：量子启发的路径相位累积
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 ![cqlib](https://img.shields.io/badge/cqlib-QuantumCTek-blueviolet.svg)
 
-本项目是论文 **《面向五声调式的新里曼理论驱动旋律生成模型：一种量子启发的结构化概率方法》** 的完整可复现代码实现，对应修订稿口径：量子侧全部走在国盾量子栈上（`cqlib` 建线路、QCIS 为执行格式、`gd_qc1` 为真机），不经 Qiskit 构建或编译。
+本项目是论文 **《加权相位干涉模型驱动的五声调式旋律生成：量子启发的路径相位累积》** 的完整可复现代码实现，对应修订稿口径：量子侧全部走在国盾量子栈上（`cqlib` 建线路、QCIS 为执行格式、`gd_qc1` 为真机），不经 Qiskit 构建或编译。
 
 ## 项目简介
 

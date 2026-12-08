@@ -7,10 +7,10 @@ Important note on what this script is and is not. The GT here is the 16-note
 windows of the 6 MIDI files in `old music`, used for a quick demonstration only;
 it is NOT the reference behind the paper tables. Those 857 windows come from a
 30-piece MusicXML corpus, and the leave-one-piece-out cross-validation together
-with every reported statistic is produced by the scripts under 返修实验/:
-    python lopo_zheng.py            # Table 3 (857 windows, 30 folds x 50)
-    python diag_lsi_ablation.py     # Table 4 (ablation, full corpus x 1000)
-    python diversity_zheng.py       # Table 6 (diversity and novelty)
+with every reported statistic is produced by the scripts under reproduce/:
+    python reproduce/lopo_zheng.py            # Table 3 (857 windows, 30 folds x 50)
+    python reproduce/diag_lsi_ablation.py     # Table 4 (ablation, full corpus x 1000)
+    python reproduce/diversity_zheng.py       # Table 6 (diversity and novelty)
 
 Models:
 1. GT (Ground Truth): non-overlapping 16-note windows of 6 traditional pieces

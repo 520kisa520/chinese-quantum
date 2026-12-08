@@ -4,10 +4,10 @@
 
 论文口径说明（重要）：本脚本的 GT 是 `../old music` 中 6 首 MIDI 的 16 音窗，仅用于
 快速演示，不是论文表3/表5 的真实参照。论文的 857 个 16 音窗来自 30 首 MusicXML 语料，
-留一曲交叉验证与全部统计量由 返修实验/ 下的脚本生成：
-    python lopo_zheng.py            # 表3（857 窗，30 折 × 50 条）
-    python diag_lsi_ablation.py     # 表4（消融，全量语料 × 1000 条）
-    python diversity_zheng.py       # 表6（多样性与新颖性）
+留一曲交叉验证与全部统计量由 reproduce/ 下的脚本生成：
+    python reproduce/lopo_zheng.py            # 表3（857 窗，30 折 × 50 条）
+    python reproduce/diag_lsi_ablation.py     # 表4（消融，全量语料 × 1000 条）
+    python reproduce/diversity_zheng.py       # 表6（多样性与新颖性）
 
 模型：
 1. GT（Ground Truth）：6 首传统曲目的 16 音不重叠窗

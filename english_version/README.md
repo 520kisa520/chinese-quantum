@@ -1,9 +1,9 @@
-# Neo-Riemannian Theory-Driven Pentatonic Melody Generation Model: A Quantum-Inspired Structured Probabilistic Approach
+# A Weighted Phase Interference Model for Pentatonic Melody Synthesis: Quantum-Inspired Phase Accumulation
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 ![cqlib](https://img.shields.io/badge/cqlib-QuantumCTek-blueviolet.svg)
 
-This project is the complete reproducible code implementation of the paper **"Neo-Riemannian Theory-Driven Pentatonic Melody Generation Model: A Quantum-Inspired Structured Probabilistic Approach"**, aligned with the revised manuscript: the quantum side runs entirely on the QuantumCTek stack (`cqlib` builds the circuits, QCIS is the execution format, `gd_qc1` is the device), with neither construction nor transpilation through Qiskit.
+This project is the complete reproducible code implementation of the paper **"A Weighted Phase Interference Model for Pentatonic Melody Synthesis: Quantum-Inspired Phase Accumulation"**, aligned with the revised manuscript: the quantum side runs entirely on the QuantumCTek stack (`cqlib` builds the circuits, QCIS is the execution format, `gd_qc1` is the device), with neither construction nor transpilation through Qiskit.
 
 ## Project Overview
 

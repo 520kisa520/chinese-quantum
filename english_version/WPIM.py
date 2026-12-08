@@ -53,7 +53,7 @@ NOTE_DURATION_PROBS = {
 # Transition counts. By default these are loaded from w_base.json in this directory:
 # 30 guzheng pieces (MusicXML, split by key signature, non-pentatonic notes filtered,
 # consecutive unisons merged), 13951 transitions in total. The generating script is
-# 返修实验/zheng_wbase.py. If the json is missing, the legacy six-piece matrix below is
+# reproduce/zheng_wbase.py. If the json is missing, the legacy six-piece matrix below is
 # used instead. The diagonal is 0 because merging consecutive unisons folds a repeated
 # note into one sustained event, not because it was zeroed by hand.
 def _load_w_base_counts():
