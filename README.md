@@ -34,7 +34,7 @@ chinese quantum/
 │   ├── comparison_experiment.py  # Four models, four metrics comparison
 │   ├── music_theory_analysis.md  # Music theory analysis
 │   ├── example_outputs/      # Local output of the scripts (not committed)
-│   ├── w_base.json          # Corpus transition counts (30 pieces, 13951 transitions)
+│   ├── w_base.json          # Corpus transition counts (30 pieces, 14222 transitions)
 │   └── requirements.txt      # Dependencies
 └── english_version/          # English implementation
     ├── README.md             # English documentation
@@ -184,7 +184,7 @@ python RuleBased.py
   (`prior_prep.py`).
 
 ### Four-model comparison (30 guzheng pieces, leave-one-piece-out)
-- **GT (Ground Truth)**: 857 non-overlapping 16-note windows from 30 MusicXML pieces
+- **GT (Ground Truth)**: 873 non-overlapping 16-note windows from 30 MusicXML pieces
 - **WPIM (ours)** / **Native BMA** (4-qubit, N = 16, r = 1) / **Rule-based** (uniform over
   legal successors, no style prior)
 
@@ -193,10 +193,10 @@ n = 1500 per model.
 
 | Condition | n | MCS (%) | MPN (%) | MIS (semitone) | LSI* (p) |
 |---|---|---|---|---|---|
-| GT reference | 857 | 43.33 ± 15.03 | 83.68 ± 7.28 | 3.35 ± 0.54 | 0.0717 (0.005) |
-| WPIM (ours) | 1500 | 44.01 ± 7.78 | 85.56 ± 3.71 | 3.13 ± 0.29 | 0.0124 (0.005) |
-| BMA | 1500 | 43.98 ± 11.91 | 79.94 ± 5.57 | 3.59 ± 0.37 | 0.0001 (0.383) |
-| Rule-based | 1500 | 43.42 ± 12.17 | 79.80 ± 5.68 | 3.60 ± 0.38 | −0.0004 (0.846) |
+| GT reference | 873 | 42.92 ± 14.70 | 82.86 ± 7.36 | 3.32 ± 0.54 | 0.0686 (0.005) |
+| WPIM (ours) | 1500 | 44.13 ± 7.62 | 85.50 ± 3.84 | 3.09 ± 0.29 | 0.0143 (0.005) |
+| BMA | 1500 | 43.98 ± 11.91 | 78.85 ± 5.57 | 3.59 ± 0.37 | 0.0002 (0.323) |
+| Rule-based | 1500 | 43.42 ± 12.17 | 78.76 ± 5.67 | 3.60 ± 0.38 | −0.0004 (0.821) |
 
 Note on the unison convention: `W_base` has a zero diagonal (consecutive unisons are merged
 during corpus preprocessing), so a unison repeat has no transfer weight to evaluate. BMA and
@@ -204,7 +204,7 @@ Rule-based sample from a candidate set that includes the current degree (unison 
 of transitions), and under the old convention such repeats were scored 0 by MPN and 0 semitones
 by MIS — which penalises an action space for allowing repeats rather than measuring preference
 agreement. MPN and MIS now count non-unison transitions only; WPIM's numbers are unchanged,
-while the baselines move from 64.26 / 63.78 to 79.94 / 79.80 (MPN) and from 2.89 / 2.88 to
+while the baselines move from 64.26 / 63.78 to 78.85 / 78.76 (MPN) and from 2.89 / 2.88 to
 3.59 / 3.60 (MIS).
 
 
@@ -216,32 +216,32 @@ while the baselines move from 64.26 / 63.78 to 79.94 / 79.80 (MPN) and from 2.89
 - **LSI***: Long-range structure index, bias-corrected; tests dependence beyond first-order transition statistics
 
 ### What the Numbers Do and Do Not Show
-- **MPN**: WPIM 85.56 against an 83.68 reference (Δ 1.88); the baselines sit at 79.94 / 79.80
-  (Δ 3.74 / 3.88), Hedges g = 1.19 / 1.20. Part of this gap is by construction, since the
+- **MPN**: WPIM 85.50 against an 82.86 reference (Δ 2.64); the baselines sit at 78.85 / 78.76
+  (Δ 4.01 / 4.10), Hedges g = 1.39 / 1.39. Part of this gap is by construction, since the
   score multiplies in `W_base`; the informative part is that the reference itself scores high
-  on a matrix it never contributed to. The 5.6-point gap is already net of the unison
+  on a matrix it never contributed to. The 6.7-point gap is already net of the unison
   convention (counting unison repeats as zero used to push the baselines down to ~64).
-- **MCS**: all four conditions fall in 43.42–44.01 and are indistinguishable (g = 0.003 / 0.058,
-  Holm p = 0.937 / 0.230). Supporting evidence only.
-- **MIS**: WPIM 3.13 lies below the reference (3.35) while the baselines (3.59 / 3.60) lie
-  above it; the deviations are 0.22 / 0.24 / 0.25 semitones, i.e. of the same size, so this
+- **MCS**: the three models fall in 43.42–44.13 against a 42.92 reference and are indistinguishable
+  from one another (g = 0.015 / 0.069, Holm p = 0.690 / 0.115). Supporting evidence only.
+- **MIS**: WPIM 3.09 lies below the reference (3.32) while the baselines (3.59 / 3.60) lie
+  above it; the deviations are 0.23 / 0.27 / 0.28 semitones, i.e. of the same size, so this
   metric only locates WPIM on the smooth side of the reference and the baselines on the
-  disjunct side. The difference from the baselines is significant (g = −1.39 / −1.40,
+  disjunct side. The difference from the baselines is significant (g = −1.51 / −1.52,
   Holm p < 1e-250). The ablation attributes the direction to the weight matrix and
   step-preference table, not to the phase layer.
-- **LSI***: only WPIM and the reference clear zero (0.0124 and 0.0717, p = 0.005, the floor
+- **LSI***: only WPIM and the reference clear zero (0.0143 and 0.0686, p = 0.005, the floor
   of a 200-permutation test); both baselines are indistinguishable from zero.
 
 Ablation (full corpus, n = 1000 per condition; phase term taken as the closed form of
-Eq. (14), i.e. the shot-noise-free limit): full model 43.81 / 85.28 / 3.12 / 0.0096;
-no phase 45.16 / 85.82 / 3.12 / −0.0010; instantaneous phase 45.89 / 88.79 / 2.91 / −0.0007;
-pure Markov 46.36 / 83.50 / 3.35 / 0.0003. The instantaneous-phase condition scores highest
+Eq. (14), i.e. the shot-noise-free limit): full model 43.93 / 85.15 / 3.10 / 0.0112;
+no phase 44.79 / 85.36 / 3.10 / −0.0011; instantaneous phase 45.48 / 88.78 / 2.87 / −0.0001;
+pure Markov 45.73 / 82.75 / 3.33 / 0.0003. The instantaneous-phase condition scores highest
 on MPN by construction: `M = 1+cos(phi)` depends on the current weight only and sharpens the
 weight distribution, while it loses all long-range structure.
 
 Diversity (same LOPO setting): pairwise normalised Levenshtein distance 0.581 for WPIM
-against 0.636 for the reference and 0.653 / 0.652 for the baselines; distinct-4-gram
-ratio 0.016 against 0.029 and 0.032 / 0.032. No generated 16-note window appears
+against 0.639 for the reference and 0.653 / 0.652 for the baselines; distinct-4-gram
+ratio 0.016 against 0.028 and 0.032 / 0.032. No generated 16-note window appears
 verbatim in the corpus (0.00%), so the output is not a copy — it is more regular
 than real melodies, sitting between them and the high-randomness baselines.
 

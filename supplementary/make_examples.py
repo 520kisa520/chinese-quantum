@@ -4,10 +4,10 @@
 Pipeline is identical to the leave-one-piece-out evaluation:
   * 30 pieces, one held out per fold, W_base rebuilt from the other 29;
   * phi = bounded, last note not forced to the gong;
-  * 50 melodies per model per fold  ->  1500 per model, 857 GT windows;
+  * 50 melodies per model per fold  ->  1500 per model, 873 GT windows;
   * example selection is rule-based: sort each condition by MPN ascending and take
     idx = int(p/100 * n) for p in (25, 50, 75).  For p = 50 this reproduces the
-    median sample drawn in Figure 4 (GT: 429/857, each model: 751/1500).
+    median sample drawn in Figure 4 (GT: 437/873, each model: 751/1500).
 
 Usage
     python supplementary/make_examples.py                 # write .mid + manifest.json

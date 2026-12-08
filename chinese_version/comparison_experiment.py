@@ -3,9 +3,9 @@
 对照实验：多次采样 4 小节旋律，输出 MIDI 与音高轮廓图（演示脚本）。
 
 论文口径说明（重要）：本脚本的 GT 是 `../old music` 中 6 首 MIDI 的 16 音窗，仅用于
-快速演示，不是论文表3/表5 的真实参照。论文的 857 个 16 音窗来自 30 首 MusicXML 语料，
+快速演示，不是论文表3/表5 的真实参照。论文的 873 个 16 音窗来自 30 首 MusicXML 语料，
 留一曲交叉验证与全部统计量由 reproduce/ 下的脚本生成：
-    python reproduce/lopo_zheng.py            # 表3（857 窗，30 折 × 50 条）
+    python reproduce/lopo_zheng.py            # 表3（873 窗，30 折 × 50 条）
     python reproduce/diag_lsi_ablation.py     # 表4（消融，全量语料 × 1000 条）
     python reproduce/diversity_zheng.py       # 表6（多样性与新颖性）
 
@@ -412,7 +412,7 @@ def main():
     print("=" * 88)
     print("四模型、三指标对比演示（每模型 300 次 4 小节采样；论文表3 为 30 折 × 50 条）")
     print("=" * 88)
-    print("真实参照：演示用 6 首 MIDI 的 16 音不重叠窗（非论文的 857 窗口径，见文件头说明）。\n")
+    print("真实参照：演示用 6 首 MIDI 的 16 音不重叠窗（非论文的 873 窗口径，见文件头说明）。\n")
 
     count = 300
     results = {}

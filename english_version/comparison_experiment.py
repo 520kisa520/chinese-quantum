@@ -5,10 +5,10 @@ pitch-contour plots (demonstration script).
 
 Important note on what this script is and is not. The GT here is the 16-note
 windows of the 6 MIDI files in `old music`, used for a quick demonstration only;
-it is NOT the reference behind the paper tables. Those 857 windows come from a
+it is NOT the reference behind the paper tables. Those 873 windows come from a
 30-piece MusicXML corpus, and the leave-one-piece-out cross-validation together
 with every reported statistic is produced by the scripts under reproduce/:
-    python reproduce/lopo_zheng.py            # Table 3 (857 windows, 30 folds x 50)
+    python reproduce/lopo_zheng.py            # Table 3 (873 windows, 30 folds x 50)
     python reproduce/diag_lsi_ablation.py     # Table 4 (ablation, full corpus x 1000)
     python reproduce/diversity_zheng.py       # Table 6 (diversity and novelty)
 
@@ -432,7 +432,7 @@ def main():
     print("=" * 88)
     print("Four models, three metrics (300 samples each; Table 3 uses 30 folds x 50)")
     print("=" * 88)
-    print("Reference here: 16-note windows of the 6 demo MIDI files, NOT the 857-window\ncalibration of the paper (see the module docstring).\n")
+    print("Reference here: 16-note windows of the 6 demo MIDI files, NOT the 873-window\ncalibration of the paper (see the module docstring).\n")
 
     count = 300
     results = {}

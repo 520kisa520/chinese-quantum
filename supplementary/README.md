@@ -12,8 +12,8 @@ supplementary/
 ├── melodies/                      12 examples: .mid (paper pipeline) + .wav (listening render)
 │   ├── GT_P25.mid / .wav …        4 conditions × percentiles 25/50/75
 │   └── manifest.json              sequence, MPN, MCS, fold, held-out piece, file names
-├── corpus/zheng_sequences.json    the 30 pieces as pitch-class segments (13,951 transitions,
-│                                  857 non-overlapping 16-note windows)
+├── corpus/zheng_sequences.json    the 30 pieces as pitch-class segments (14,222 transitions,
+│                                  873 non-overlapping 16-note windows)
 ├── interference/
 │   └── table5_interference_curve.csv   8-point hardware curve, both independent runs
 ├── make_examples.py               regenerates melodies/*.mid and manifest.json
@@ -27,24 +27,24 @@ supplementary/
 Each condition is sorted by Note Progress Match (MPN) in ascending order and the example at
 `idx = int(p/100 · n)` is taken for `p ∈ {25, 50, 75}`. With `n = 1500` for the three models the
 middle example is index 750, i.e. rank 751 — **the same sample drawn as the median row of
-that figure**; with `n = 857` for the corpus the middle example is window 429, also identical to
+that figure**; with `n = 873` for the corpus the middle example is window 437, also identical to
 that figure. The P25/P75 pairs therefore bracket the median at the quartiles rather than at the
 extremes, so no condition is represented by its best or worst output.
 
 | Condition | Percentile | Rank | MPN (%) | MCS (%) | Held-out piece in that fold | Files |
 |---|---|---|---|---|---|---|
-| GT (corpus) | P25 | 215/857 | 76.06 | 81.25 | 21 云岭音画 | `GT_P25` |
-| GT (corpus) | P50 | 429/857 | 82.96 | 75.00 | 19 箜篌引 | `GT_P50` |
-| GT (corpus) | P75 | 643/857 | 87.91 | 50.00 | 05 四段锦 | `GT_P75` |
-| WPIM | P25 | 376/1500 | 82.78 | 43.75 | 16 情景三章 | `WPIM_P25` |
-| WPIM | P50 | 751/1500 | 85.06 | 50.00 | 28 草原英雄小姐妹 | `WPIM_P50` |
-| WPIM | P75 | 1126/1500 | 87.90 | 62.50 | 24 黔中赋 | `WPIM_P75` |
-| BMA | P25 | 376/1500 | 75.68 | 31.25 | 28 草原英雄小姐妹 | `BMA_P25` |
-| BMA | P50 | 751/1500 | 79.65 | 50.00 | 03 月儿高 | `BMA_P50` |
-| BMA | P75 | 1126/1500 | 83.50 | 43.75 | 19 箜篌引 | `BMA_P75` |
-| Rule-based | P25 | 376/1500 | 75.50 | 50.00 | 26 秋夜思 | `Rule_P25` |
-| Rule-based | P50 | 751/1500 | 79.64 | 43.75 | 06 汉宫秋月 | `Rule_P50` |
-| Rule-based | P75 | 1126/1500 | 83.50 | 37.50 | 20 莲花谣 | `Rule_P75` |
+| GT (corpus) | P25 | 219/873 | 75.05 | 31.25 | 17 春到湘江 | `GT_P25` |
+| GT (corpus) | P50 | 437/873 | 81.67 | 50.00 | 15 幻想曲 | `GT_P50` |
+| GT (corpus) | P75 | 655/873 | 87.25 | 25.00 | 29 雪山春晓 | `GT_P75` |
+| WPIM | P25 | 376/1500 | 82.62 | 25.00 | 22 云裳诉 | `WPIM_P25` |
+| WPIM | P50 | 751/1500 | 84.78 | 37.50 | 08 陈杏元落院 | `WPIM_P50` |
+| WPIM | P75 | 1126/1500 | 87.84 | 50.00 | 04 寒鸦戏水 | `WPIM_P75` |
+| BMA | P25 | 376/1500 | 74.49 | 31.25 | 07 陈杏元和番 | `BMA_P25` |
+| BMA | P50 | 751/1500 | 78.35 | 25.00 | 03 月儿高 | `BMA_P50` |
+| BMA | P75 | 1126/1500 | 82.42 | 37.50 | 02 高山流水（浙江筝曲） | `BMA_P75` |
+| Rule-based | P25 | 376/1500 | 74.47 | 43.75 | 28 草原英雄小姐妹 | `Rule_P25` |
+| Rule-based | P50 | 751/1500 | 78.77 | 56.25 | 21 云岭音画 | `Rule_P50` |
+| Rule-based | P75 | 1126/1500 | 82.41 | 50.00 | 28 草原英雄小姐妹 | `Rule_P75` |
 
 Pipeline settings are those of the leave-one-piece-out evaluation: W_base rebuilt from the 29
 remaining pieces in each fold, φ bounded (`φ = π(1 − W_base/W_max)`), last note not forced to the
@@ -88,7 +88,7 @@ per-point `|p − q|`: for a binary outcome this equals the total-variation dist
 ## 中文说明
 
 本目录随稿提供四条件各 3 条旋律（共 12 条）的 MIDI 与音频，选取规则为“按 MPN 升序取 25/50/75
-分位”，中位样本与代表旋律图（中文版图 4／英文版图 6）的中位行完全一致（GT 第 429/857 窗，各模型第 751/1500 条），非人工挑选。
+分位”，中位样本与代表旋律图（中文版图 4／英文版图 6）的中位行完全一致（GT 第 437/873 窗，各模型第 751/1500 条），非人工挑选。
 音频由 macOS 内置 GS 音源离线渲染，逐音自相关核验音高，16/16 全部命中。`corpus/` 为 30 首曲目的
 音级序列，`interference/` 为表 5 的 8 点曲线（两次独立运行）。
 
@@ -98,7 +98,7 @@ per-point `|p − q|`: for a binary outcome this equals the total-variation dist
 outputs in `../reproduce/results/`. From that directory:
 
 ```bash
-python zheng_wbase.py         # corpus -> w_base (13951 transitions)
+python zheng_wbase.py         # corpus -> w_base (14222 transitions)
 python lopo_zheng.py          # Table 3
 python diag_lsi_ablation.py   # Table 4
 python diversity_zheng.py     # Table 6

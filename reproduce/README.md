@@ -19,10 +19,10 @@ reproduce/
 ```bash
 cd reproduce
 
-# corpus -> weight matrix (13951 transitions)
+# corpus -> weight matrix (14222 transitions)
 python zheng_wbase.py
 
-# Table 3: 857 windows, 30 folds x 50 melodies per condition
+# Table 3: 873 windows, 30 folds x 50 melodies per condition
 python lopo_zheng.py
 
 # Table 4: full corpus, 1000 melodies per condition

@@ -49,7 +49,7 @@ NOTE_DURATION_PROBS = {
 }
 
 # 转移频次矩阵。默认从同目录 w_base.json 加载 30 首古筝曲语料（MusicXML，调号切段 +
-# 偏音过滤 + 同音合并，共 13951 次转移），生成脚本见 reproduce/zheng_wbase.py；
+# 偏音过滤 + 同音合并，共 14222 次转移），生成脚本见 reproduce/zheng_wbase.py；
 # 若 json 缺失则回退下方六首旧口径。对角线为 0 是因为合并同音级后连续自转移被归并为
 # 一次持续，并非人为置零。
 def _load_w_base_counts():

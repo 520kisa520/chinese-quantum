@@ -12,7 +12,7 @@ This paper proposes a pentatonic melody generation model completely driven by tr
 - **Theoretical Foundation**: Adapts the core ideas of Neo-Riemannian music theory (minimal movement principle) to the Chinese pentatonic composition system, constructing a five-element circular pitch network and defining R/L/P-type smooth progression rules
   - **Important Note**: The "R/L/P-type" here does not refer to the strict transformation operations between triads in Neo-Riemannian theory, but rather a melodic analogy of its "minimal movement principle" applied to the five-element ring structure of single-part melodies
 - **Core Innovation**: Reframes the algorithmic task from "searching for a binary target state among legal degrees" to "probabilistic generation modulated by a path-accumulating phase". On the quantum side only the single-qubit interference unit of the phase-modulation layer is used (`|0⟩→H→RZ(θ)→H→M`, `M=2·P(|0⟩)`); the structural prior layer has been removed on the grounds established in Section 3.1.3
-- **Experimental Results**: Under leave-one-piece-out cross validation on 30 guzheng pieces (857 GT windows, 1500 samples per model), melodic progression normativity reaches 85.56% (reference 83.68%, baselines 79.94%/79.80%); the long-range structure index LSI* is 0.0124 (p = 0.005, both baselines 0.0001/−0.0004 and indistinguishable from zero). Modal centre stability is 44.01% (reference 43.33%, indistinguishable from both baselines); mean interval size is 3.13 semitones (the 3.35 reference and the 3.59/3.60 baselines sit on either side of it, with deviations of comparable size); diversity is 0.581 against the reference 0.636. The paper does not claim across-the-board superiority; the contribution is framed as one attributable mechanism
+- **Experimental Results**: Under leave-one-piece-out cross validation on 30 guzheng pieces (873 GT windows, 1500 samples per model), melodic progression normativity reaches 85.50% (reference 82.86%, baselines 78.85%/78.76%); the long-range structure index LSI* is 0.0143 (p = 0.005, both baselines 0.0002/−0.0004 and indistinguishable from zero). Modal centre stability is 44.13% (reference 42.92%, indistinguishable from both baselines); mean interval size is 3.09 semitones (the 3.32 reference and the 3.59/3.60 baselines sit on either side of it, with deviations of comparable size); diversity is 0.581 against the reference 0.639. The paper does not claim across-the-board superiority; the contribution is framed as one attributable mechanism
 - **Hardware Verification**: The single-qubit interference unit was executed on the QuantumCTek superconducting device `gd_qc1` (physical qubit Q62) at 8 phase points × 1024 shots: uncorrected TVD 0.0159/0.0161, visibility 0.919/0.917, consistent across two independent submissions. The generation path itself runs on a classical statevector simulator
 
 ## Core Concepts
@@ -70,7 +70,7 @@ python comparison_experiment.py
 ```
 
 Compare four models:
-1. **GT (Ground Truth)**: 857 non-overlapping 16-note windows from 30 traditional guzheng pieces
+1. **GT (Ground Truth)**: 873 non-overlapping 16-note windows from 30 traditional guzheng pieces
 2. **WPIM (Ours)**: Weighted Phase Interference Model proposed in this paper
 3. **Native BMA**: Native quantum baseline, comparison object
 4. **Rule-based**: Traditional hard-rule method
@@ -137,14 +137,14 @@ Pentatonic scale mapping (C major Gong mode):
 
 `python WPIM.py` prints the degree sequence, the duration distribution and the MIDI export path for the current run; all random sources are seeded, so repeating the same command reproduces the result exactly.
 
-Leave-one-piece-out cross validation (30 folds × 50 samples, n = 1500 per model; GT = 857 non-overlapping 16-note windows):
+Leave-one-piece-out cross validation (30 folds × 50 samples, n = 1500 per model; GT = 873 non-overlapping 16-note windows):
 
 | Condition | n | MCS(%) | MPN(%) | MIS (semitones) | LSI\* (p) |
 |---|---|---|---|---|---|
-| GT reference | 857 | 43.33 ± 15.03 | 83.68 ± 7.28 | 3.35 ± 0.54 | 0.0717 (0.005) |
-| WPIM (ours) | 1500 | 44.01 ± 7.78 | 85.56 ± 3.71 | 3.13 ± 0.29 | 0.0124 (0.005) |
-| BMA | 1500 | 43.98 ± 11.91 | 79.94 ± 5.57 | 3.59 ± 0.37 | 0.0001 (0.383) |
-| Rule-based | 1500 | 43.42 ± 12.17 | 79.80 ± 5.68 | 3.60 ± 0.38 | −0.0004 (0.846) |
+| GT reference | 873 | 42.92 ± 14.70 | 82.86 ± 7.36 | 3.32 ± 0.54 | 0.0686 (0.005) |
+| WPIM (ours) | 1500 | 44.13 ± 7.62 | 85.50 ± 3.84 | 3.09 ± 0.29 | 0.0143 (0.005) |
+| BMA | 1500 | 43.98 ± 11.91 | 78.85 ± 5.57 | 3.59 ± 0.37 | 0.0002 (0.323) |
+| Rule-based | 1500 | 43.42 ± 12.17 | 78.76 ± 5.67 | 3.60 ± 0.38 | −0.0004 (0.821) |
 
 Note on the unison convention: `W_base` has a zero diagonal (consecutive unisons are merged
 during corpus preprocessing), so a unison repeat has no transfer weight to evaluate. BMA and
@@ -152,29 +152,29 @@ Rule-based sample from a candidate set that includes the current degree (unison 
 of transitions), and under the old convention such repeats were scored 0 by MPN and 0 semitones
 by MIS — which penalises an action space for allowing repeats rather than measuring preference
 agreement. MPN and MIS now count non-unison transitions only; WPIM's numbers are unchanged,
-while the baselines move from 64.26 / 63.78 to 79.94 / 79.80 (MPN) and from 2.89 / 2.88 to
+while the baselines move from 64.26 / 63.78 to 78.85 / 78.76 (MPN) and from 2.89 / 2.88 to
 3.59 / 3.60 (MIS).
 
 
 How to read it (matches Section 4.2.2: Welch t, Hedges g, Holm correction over six comparisons):
 
-- **MPN**: ours 85.56 against an 83.68 reference (Δ 1.88); the baselines are 79.94 / 79.80 (Δ 3.74 / 3.88), Hedges g = 1.19 / 1.20. Part of this gap is by construction, since the score multiplies in `W_base`; what carries information is that the reference itself scores high on a matrix it never contributed to — i.e. the prior transfers. The 5.6-point gap is already net of the unison convention.
-- **MCS**: all four conditions sit at 43.42–44.01 and are indistinguishable from the baselines (g = 0.003 / 0.058, Holm p = 0.937 / 0.230); this metric is supporting evidence only.
-- **MIS**: ours is 3.13, below the 3.35 reference, while the baselines (3.59 / 3.60) are above it; the deviations are 0.22 / 0.24 / 0.25 semitones, i.e. comparable, so the metric only places ours on the smooth side and the baselines on the disjunct side. The difference from the baselines is significant (g = −1.39 / −1.40). The ablation shows the direction comes from the weight matrix and step-preference table; the phase layer is nearly neutral.
-- **LSI\***: only ours and the reference are significantly non-zero (0.0124 and 0.0717; p = 0.005 is the floor attainable with 200 permutations); both baselines are indistinguishable from zero.
+- **MPN**: ours 85.50 against an 82.86 reference (Δ 2.64); the baselines are 78.85 / 78.76 (Δ 4.01 / 4.10), Hedges g = 1.39 / 1.39. Part of this gap is by construction, since the score multiplies in `W_base`; what carries information is that the reference itself scores high on a matrix it never contributed to — i.e. the prior transfers. The 6.7-point gap is already net of the unison convention.
+- **MCS**: the three models sit at 43.42–44.13 against a 42.92 reference and are indistinguishable from one another (g = 0.015 / 0.069, Holm p = 0.690 / 0.115); this metric is supporting evidence only.
+- **MIS**: ours is 3.09, below the 3.32 reference, while the baselines (3.59 / 3.60) are above it; the deviations are 0.23 / 0.27 / 0.28 semitones, i.e. comparable, so the metric only places ours on the smooth side and the baselines on the disjunct side. The difference from the baselines is significant (g = −1.51 / −1.52). The ablation shows the direction comes from the weight matrix and step-preference table; the phase layer is nearly neutral.
+- **LSI\***: only ours and the reference are significantly non-zero (0.0143 and 0.0686; p = 0.005 is the floor attainable with 200 permutations); both baselines are indistinguishable from zero.
 
 Ablation (full corpus, n = 1000 per condition):
 
 | Condition | Change | MCS / MPN / MIS / LSI\* |
 |---|---|---|
-| Full model | — | 43.81 / 85.28 / 3.12 / 0.0096 |
-| No phase | phase term fixed at 1 | 45.16 / 85.82 / 3.12 / −0.0010 |
-| Instantaneous phase | kept but not accumulated | 45.89 / 88.79 / 2.91 / −0.0007 |
-| Pure Markov | weight matrix only | 46.36 / 83.50 / 3.35 / 0.0003 |
+| Full model | — | 43.93 / 85.15 / 3.10 / 0.0112 |
+| No phase | phase term fixed at 1 | 44.79 / 85.36 / 3.10 / −0.0011 |
+| Instantaneous phase | kept but not accumulated | 45.48 / 88.78 / 2.87 / −0.0001 |
+| Pure Markov | weight matrix only | 45.73 / 82.75 / 3.33 / 0.0003 |
 
-The causal chain is clean: removing the phase term, or keeping it without accumulation, collapses long-range structure to about zero (−0.0010 and −0.0007) against 0.0096 for the full model; and the full model's MPN (85.28) stays level with pure Markov (83.50), i.e. long-range structure costs almost nothing in transition fidelity.
+The causal chain is clean: removing the phase term, or keeping it without accumulation, collapses long-range structure to about zero (−0.0011 and −0.0001) against 0.0112 for the full model; and the full model's MPN (85.15) stays level with pure Markov (82.75), i.e. long-range structure costs almost nothing in transition fidelity.
 
-Diversity (same LOPO setting): pairwise normalised edit distance 0.581 (reference 0.636, baselines 0.653 / 0.652); distinct-4-gram ratio 0.016 (reference 0.029); 16-note overlap with the corpus 0.00% with no duplicate among the 1500 samples. The model is not copying, but its samples are more similar to each other — it sits on the normative side between real music and the high-randomness baselines. Note that the distinct-4-gram ratio depends on sample size, so GT (n = 857) and the generators (n = 1500) should not be compared head-on.
+Diversity (same LOPO setting): pairwise normalised edit distance 0.581 (reference 0.639, baselines 0.653 / 0.652); distinct-4-gram ratio 0.016 (reference 0.028); 16-note overlap with the corpus 0.00%, with 1499 distinct sequences among the 1500 samples (one repeat). The model is not copying, but its samples are more similar to each other — it sits on the normative side between real music and the high-randomness baselines. Note that the distinct-4-gram ratio depends on sample size, so GT (n = 873) and the generators (n = 1500) should not be compared head-on.
 
 Hardware (QuantumCTek cloud `gd_qc1`, physical qubit Q62, single-qubit interference unit `|0⟩→H→RZ(θ)→H→M`, 8 phase points × 1024 shots, two independent submissions half an hour apart): uncorrected TVD 0.0159 / 0.0161, visibility 0.919 / 0.917, with the largest deviation at θ = 2.356 (where the cosine slope is steepest). Readout-corrected values are given for reference only, since the readout matrix drifted between runs. This is evidence of implementability, not of performance.
 

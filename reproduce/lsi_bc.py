@@ -86,14 +86,20 @@ def bootstrap(seqs, bias, rng, b=B_BOOT):
 
 
 def main():
+    # 30 首语料口径：GT 取 16 音窗，消融四条件复用 diag_lsi_ablation.generate（闭式相位，
+    # 不经 shots 采样，以便把散粒噪声排除在 LSI 估计之外）。
+    from diag_lsi_ablation import gt_windows, count_transitions, normalise, generate
+
     rng = np.random.default_rng(SEED)
-    gt = [s for s, _ in CE.sample_ground_truth_sequences()]
+    gt = gt_windows()
+    W = normalise(count_transitions(gt))
+    phi = np.pi * (1.0 - W / float(W.max()))
+    CE.W_base = W
 
     conds = {"GT": gt}
     for mode in ("full", "no_phase", "inst_phase", "markov"):
-        from ablation_phase import generate
         r = np.random.default_rng(SEED)
-        conds[mode] = [generate(mode, 16, r) for _ in range(300)]
+        conds[mode] = [generate(mode, W, phi, r) for _ in range(300)]
     np.random.seed(SEED)
     random.seed(SEED)
     conds["BMA"] = [CE.generate_native_bma_melody(16) for _ in range(300)]
